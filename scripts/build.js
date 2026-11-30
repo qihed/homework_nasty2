@@ -1,0 +1,10 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const output = path.join(root, 'dist');
+const source = path.join(root, 'domashka_urok_3.html');
+fs.rmSync(output, { recursive: true, force: true });
+fs.mkdirSync(output, { recursive: true });
+fs.copyFileSync(source, path.join(output, 'index.html'));
+fs.copyFileSync(source, path.join(output, 'domashka_urok_3.html'));
+console.log('Static homework site built in dist/');

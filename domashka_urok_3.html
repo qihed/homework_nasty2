@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Домашнее задание · урок 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff8ec;--ink:#2b2340;--muted:#6f6787;--vowel:#e0393e;--cons:#2f62d0;--ok:#1f9d6b;--sun:#ffc533;--line:#efe3cc;--shadow:0 6px 0 rgba(43,35,64,.08),0 10px 24px rgba(43,35,64,.08)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;font-size:18px}
+button,select,input{font-family:inherit;color:inherit}
+button{cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:rgba(255,248,236,.96);border-bottom:2px solid var(--line)}
+.top{display:flex;align-items:center;gap:10px;padding:10px 16px;max-width:980px;margin:0 auto}
+.logo{font-weight:900;font-size:20px;cursor:pointer}
+.logo span{color:var(--vowel)}
+.spacer{flex:1}
+.tool{border:2px solid var(--line);background:#fff;border-radius:12px;padding:6px 12px;font-weight:800;font-size:15px}
+main{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:34px;margin:6px 0;font-weight:900}
+.lead{font-size:20px;color:var(--muted);margin:0 0 16px}
+.card{background:#fff;border-radius:24px;box-shadow:var(--shadow);padding:20px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.v{color:var(--vowel)} .silent{color:#b9b2c9;border-bottom:3px dashed #b9b2c9}
+.big-btn{border:none;border-radius:18px;padding:14px 22px;font-size:20px;font-weight:900;background:var(--ink);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.big-btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.big-btn.sun{background:var(--sun);color:var(--ink)}
+.big-btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.big-btn.ok{background:var(--ok)}
+.speak{border:none;background:#f3eefc;border-radius:50%;width:52px;height:52px;font-size:24px;flex:none;display:inline-flex;align-items:center;justify-content:center}
+.instr{display:flex;align-items:center;gap:12px;background:#fff3c9;border-radius:18px;padding:12px 16px;font-size:20px;font-weight:800;margin-bottom:16px}
+.instr .speak{background:#fff}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(30px);opacity:0;background:var(--ink);color:#fff;padding:12px 22px;border-radius:999px;font-weight:800;font-size:20px;transition:.25s;pointer-events:none;z-index:9}
+#toast.on{opacity:1;transform:translateX(-50%)}
+/* map */
+.tasks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:8px}
+.task{border:none;background:#fff;border-radius:24px;box-shadow:var(--shadow);padding:18px;text-align:center;transition:transform .12s;position:relative}
+.task:hover{transform:translateY(-4px)}
+.task .ic{font-size:60px}
+.task .tn{font-size:15px;color:var(--muted);font-weight:800}
+.task .tt{font-size:21px;font-weight:900;margin-top:2px}
+.task .st{font-size:22px;margin-top:6px;min-height:30px}
+.task.done{background:#e3f7ec}
+.task.done::after{content:'✓';position:absolute;top:10px;right:14px;font-size:28px;font-weight:900;color:var(--ok)}
+/* flashcards */
+.deck{max-width:420px;margin:0 auto;text-align:center}
+.flip{perspective:900px;width:100%;height:330px;border:none;background:none;padding:0}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.flip.turned .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:28px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#fff}
+.face.back{transform:rotateY(180deg);background:#2b2340;color:#fff}
+.face .emo{font-size:120px;line-height:1.1}
+.face .w{font-size:52px;font-weight:900}
+.face .ru{font-size:38px;font-weight:900}
+.face .tr{font-size:26px;opacity:.85}
+.face .hint{font-size:15px;color:var(--muted);font-weight:700;margin-top:6px}
+.face.back .hint{color:#c9c1d8}
+.cnt{font-weight:900;color:var(--muted);margin:10px 0}
+.know{display:flex;gap:12px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+/* games */
+.game{text-align:center}
+.game .emo{font-size:96px;line-height:1.1;min-height:106px}
+.game .emo.txt{font-size:90px;font-weight:900;color:var(--cons)}
+.game .w{font-size:58px;font-weight:900;letter-spacing:2px;margin:4px 0}
+.game .q{font-size:26px;font-weight:800;margin:6px 0}
+.choices{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.choice{border:3px solid var(--line);background:#fff;border-radius:22px;padding:12px 20px;font-size:26px;font-weight:900;min-width:120px;box-shadow:0 6px 0 rgba(0,0,0,.08)}
+.choice.pic{font-size:64px;min-width:120px;padding:10px}
+.choice.let{font-size:48px;min-width:110px}
+.choice.good{background:#d9f7e8;border-color:var(--ok)}
+.choice.bad{animation:shake .35s;border-color:var(--vowel)}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.progress{height:14px;background:#efe3cc;border-radius:99px;overflow:hidden;margin:4px auto 16px;max-width:460px}
+.progress div{height:100%;background:var(--sun);width:0;transition:width .3s}
+.feedback{min-height:34px;font-size:21px;font-weight:800;margin-top:14px;color:var(--vowel)}
+.stars{font-size:28px;letter-spacing:3px;min-height:36px;margin-top:8px}
+.faces{display:flex;gap:16px;justify-content:center;margin-top:12px}
+.face-btn{border:3px solid transparent;background:#f6f1e7;border-radius:20px;font-size:52px;width:96px;height:96px}
+.face-btn.sel{border-color:var(--ink);background:#fff;transform:scale(1.08)}
+.burst{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:8}
+.burst span{position:absolute;top:-40px;font-size:34px;animation:fall 2.4s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+/* settings */
+dialog{border:none;border-radius:24px;padding:22px;max-width:560px;width:92%;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(43,35,64,.4)}
+dialog label{display:block;font-weight:900;margin:14px 0 6px}
+dialog select{width:100%;font-size:17px;padding:8px;border:2px solid var(--line);border-radius:12px}
+.small{font-size:15px;color:var(--muted)}
+@media (max-width:600px){h1{font-size:27px}.face .emo{font-size:96px}.game .w{font-size:44px}.choice.pic{font-size:50px;min-width:96px}}
+</style>
+</head>
+<body>
+<header><div class="top">
+  <div class="logo" onclick="go('home')">Домашка · <span>E</span>nglish</div>
+  <div class="spacer"></div>
+  <button class="tool" id="setBtn">⚙️ Для взрослых</button>
+</div></header>
+<main id="main"></main>
+<div id="toast"></div>
+
+<dialog id="settings">
+  <h2 style="margin:0 0 4px">⚙️ Настройки голоса</h2>
+  <div class="small">Голос подбирается автоматически: самый приятный женский из тех, что есть на этом устройстве. Здесь можно выбрать другой.</div>
+  <label>Английский голос</label><select id="enVoice"></select>
+  <button class="big-btn ghost" style="margin-top:8px;font-size:16px;padding:8px 14px" onclick="sayEn('Hello! My name is Anna. A cat, a dog, a fish.')">🔊 Проверить</button>
+  <label>Русский голос (инструкции)</label><select id="ruVoice"></select>
+  <button class="big-btn ghost" style="margin-top:8px;font-size:16px;padding:8px 14px" onclick="sayRu('Привет! Послушай слово и найди картинку.')">🔊 Проверить</button>
+  <label>Скорость речи</label>
+  <input type="range" id="rate" min="0.6" max="1.1" step="0.05" style="width:100%">
+  <label>Имя ребёнка</label>
+  <input id="kidName" style="width:100%;font-size:18px;padding:8px 12px;border:2px solid var(--line);border-radius:12px" placeholder="например, Миша">
+  <div class="small" style="margin-top:14px">Лучше всего звучат «натуральные» голоса: в Microsoft Edge — Sonia, Libby или Maisie (английский) и Svetlana или Dariya (русский); в Chrome — Google UK English Female. На iPhone и iPad можно скачать голоса Serena или Kate в «Настройки → Универсальный доступ → Устн. контент → Голоса».</div>
+  <div class="row" style="margin-top:16px;justify-content:space-between">
+    <button class="big-btn ghost" style="font-size:16px;padding:8px 14px" onclick="resetAll()">↺ Начать домашку заново</button>
+    <button class="big-btn" onclick="document.getElementById('settings').close()">Готово</button>
+  </div>
+</dialog>
+
+<script>
+const DATA = {"dict":{"ant":["🐜","муравей","энт"],"bed":["🛏️","кровать","бед"],"cat":["🐱","кошка","кэт"],"dog":["🐶","собака","дог"],"egg":["🥚","яйцо","эг"],"flag":["🚩","флаг","флэг"],"glass":["🥛","стакан","гла:с"],"horse":["🐴","лошадь","хо:с"],"ink":["🖋️","чернила","инк"],"jug":["🏺","кувшин","джаг"],"kangaroo":["🦘","кенгуру","кэнгэру:"],"lamp":["💡","лампа","лэмп"],"mouse":["🐭","мышка","маус"],"nest":["🐣","гнездо","нэст"],"orange":["🍊","апельсин","ориндж"],"pin":["📌","булавка","пин"],"queen":["👸","королева","кви:н"],"rabbit":["🐰","кролик","рэбит"],"snake":["🐍","змея","снэйк"],"tree":["🌳","дерево","три:"],"umbrella":["☂️","зонтик","амбрэлэ"],"vest":["🎽","майка","вэст"],"window":["🖼️","окно","уиндоу"],"box":["📦","коробка","бокс"],"yacht":["⛵","яхта","йот"],"zip":["🤐","молния (застёжка)","зип"],"sheep":["🐑","овечка","ши:п"],"fish":["🐟","рыба","фиш"],"ship":["🚢","корабль","шип"],"chick":["🐤","цыплёнок","чик"],"cheese":["🧀","сыр","чи:з"],"thumb":["👍","большой палец","θам"],"thimble":["🧵","напёрсток","θимбл"],"three":["3️⃣","три","θри:"],"photo":["📷","фото","фоутоу"],"dolphin":["🐬","дельфин","долфин"],"elephant":["🐘","слон","элифэнт"],"hello":["👋","привет","хэлоу"],"goodbye":["🚪","до свидания","гудбай"],"sister":["👧","сестра","систэ"],"brother":["👦","брат","браðэ"],"friend":["🤝","друг","фрэнд"],"children":["🧒","дети","чилдрэн"],"book":["📕","книга","бук"],"workbook":["📒","рабочая тетрадь","уё:кбук"],"pen":["🖊️","ручка","пен"],"pencil":["✏️","карандаш","пэнсл"],"mummy":["👩","мама","мами"],"daddy":["👨","папа","дэди"],"grandma":["👵","бабушка","грэнма:"],"grandpa":["👴","дедушка","грэнпа:"],"red":["🔴","красный","рэд"],"yellow":["🟡","жёлтый","йелоу"],"green":["🟢","зелёный","гри:н"],"white":["⚪","белый","уайт"],"blue":["🔵","синий, голубой","блу:"],"black":["⚫","чёрный","блэк"],"brown":["🟤","коричневый","браун"],"pink":["🌸","розовый","пинк"],"tree house":["🏡","домик на дереве","три: хаус"],"chair":["🪑","стул","чеэ"],"table":["🍽️","стол","тэйбл"],"radio":["📻","радио","рэйдиоу"],"home":["🏠","дом (родной)","хоум"],"house":["🏘️","дом","хаус"],"garden":["🌷","сад","га:дн"],"kitchen":["🍳","кухня","китчин"],"bedroom":["😴","спальня","бэдру:м"],"living room":["🛋️","гостиная","ливинг ру:м"],"bathroom":["🚿","ванная комната","ба:θру:м"],"bath":["🛁","ванна","ба:θ"],"floor":["🟫","пол","фло:"],"door":["🚪","дверь","до:"],"bird house":["🐦","скворечник","бё:д хаус"],"green house":["🌿","теплица","гри:н хаус"],"country house":["🏡","загородный дом, дача","кантри хаус"],"village":["🏘️","деревня","вилидж"],"the UK":["🇬🇧","Великобритания","ðэ ю: кэй"],"Russia":["🇷🇺","Россия","раша"],"town":["🏙️","город","таун"],"like":["❤️","нравиться","лайк"],"mice":["🐭🐭","мышки","майс"],"two":["2️⃣","два","ту:"],"birthday":["🎂","день рождения","бё:θдэй"],"candles":["🕯️","свечи","кэндлз"],"party":["🎉","праздник","па:ти"],"happy":["😊","радостный","хэпи"],"sad":["😢","грустный","сэд"],"one":["1️⃣","один","уан"],"four":["4️⃣","четыре","фо:"],"five":["5️⃣","пять","файв"],"six":["6️⃣","шесть","сикс"],"seven":["7️⃣","семь","сэвн"],"eight":["8️⃣","восемь","эйт"],"nine":["9️⃣","девять","найн"],"ten":["🔟","десять","тэн"],"burgers":["🍔","бургеры","бё:гэз"],"chips":["🍟","картошка фри","чипс"],"apples":["🍎","яблоки","эплз"],"bananas":["🍌","бананы","бэна:нэз"],"sandwiches":["🥪","бутерброды","сэнуиджиз"],"chocolate":["🍫","шоколад","чоклит"],"ice cream":["🍦","мороженое","айс кри:м"],"pizza":["🍕","пицца","пи:тсэ"],"milk":["🥛","молоко","милк"],"orange juice":["🧃","апельсиновый сок","ориндж джу:с"],"chocolate cake":["🎂","шоколадный торт","чоклит кэйк"],"cake":["🍰","торт, пирожное","кэйк"],"fish and chips":["🐟🍟","рыба с картошкой","фиш энд чипс"],"pie":["🥧","пирог","пай"],"chicken":["🍗","курица","чикин"],"bread":["🍞","хлеб","брэд"],"meat":["🥩","мясо","ми:т"],"honey":["🍯","мёд","хани"],"Christmas tree":["🎄","рождественская ёлка","крисмэс три:"],"Father Christmas":["🎅","Дед Мороз","фа:ðэ крисмэс"],"present":["🎁","подарок","прэзнт"],"snowman":["⛄","снеговик","сноумэн"],"bells":["🔔","колокольчики","бэлз"],"animal":["🐾","животное","энимэл"],"frog":["🐸","лягушка","фрог"],"bird":["🐦","птица","бё:д"],"chimp":["🐒","шимпанзе","чимп"],"swim":["🏊","плавать","суим"],"jump":["🤸","прыгать","джамп"],"sing":["🎤","петь","синг"],"run":["🏃","бегать","ран"],"dance":["💃","танцевать","да:нс"],"climb":["🧗","лазать","клайм"],"fly":["🕊️","летать","флай"],"boy":["👦","мальчик","бой"],"girl":["👧","девочка","гё:л"],"clown":["🤡","клоун","клаун"],"circus":["🎪","цирк","сё:кэс"],"magician":["🎩","фокусник","мэджишн"],"swing":["🎠","качаться","суинг"],"funny":["😆","смешной","фани"],"pet":["🐕","питомец","пэт"],"clever":["🧠","умный","клэвэ"],"doctor":["🩺","врач","доктэ"],"manager":["💼","менеджер","мэниджэ"],"farmer":["🚜","фермер","фа:мэ"],"actor":["🌟","актёр","эктэ"],"worker":["👷","рабочий","уё:кэ"],"teacher":["🏫","учитель","ти:чэ"],"cook":["👨‍🍳","повар","кук"],"driver":["🚌","водитель","драйвэ"],"toy":["🎲","игрушка","той"],"teddy bear":["🧸","плюшевый мишка","тэди беэ"],"toy soldier":["💂","солдатик","той соулджэ"],"ballerina":["🩰","балерина","бэлэри:нэ"],"doll":["🎎","кукла","дол"],"shelf":["📚","полка","шэлф"],"toy box":["🧰","ящик для игрушек","той бокс"],"dark hair":["👩‍🦱","тёмные волосы","да:к хеэ"],"fair hair":["👱","светлые волосы","феэ хеэ"],"eyes":["👀","глаза","айз"],"nose":["👃","нос","ноуз"],"mouth":["👄","рот","мауθ"],"ears":["👂","уши","иэз"],"puppet":["🎭","кукла-марионетка","папит"],"jack-in-the-box":["🎁","игрушка-сюрприз","джэк ин ðэ бокс"],"big":["🐘","большой","биг"],"small":["🐁","маленький","смо:л"],"cute":["🥰","милый","кью:т"],"picture":["🎨","картина","пикчэ"],"Great Britain":["🇬🇧","Великобритания","грэйт бритн"],"park":["🏞️","парк","па:к"],"school":["🏫","школа","ску:л"],"shop":["🏪","магазин","шоп"],"cinema":["🎬","кинотеатр","синэмэ"],"bus stop":["🚏","автобусная остановка","бас стоп"],"hospital":["🏥","больница","хоспитл"],"zoo":["🦒","зоопарк","зу:"],"jacket":["🧥","куртка","джэкит"],"coat":["🧥","пальто","коут"],"shorts":["🩳","шорты","шо:тс"],"hat":["👒","шляпа","хэт"],"holiday":["🏖️","каникулы, отдых","холэдэй"],"sunny":["☀️","солнечно","сани"],"hot":["🥵","жарко","хот"],"raining":["🌧️","идёт дождь","рэйнинг"],"windy":["💨","ветрено","уинди"],"cold":["🥶","холодно","коулд"],"socks":["🧦","носки","сокс"],"jeans":["👖","джинсы","джи:нз"],"T-shirt":["👕","футболка","ти: шё:т"],"shoes":["👟","обувь","шу:з"],"skirt":["👗","юбка","скё:т"],"island":["🏝️","остров","айлэнд"],"magic":["✨","волшебный","мэджик"],"flowers":["💐","цветы","флауэз"],"music":["🎵","музыка","мью:зик"],"summer":["🌞","лето","самэ"],"autumn":["🍂","осень","о:тэм"],"winter":["❄️","зима","уинтэ"],"spring":["🌱","весна","спринг"],"sun":["☀️","солнце","сан"],"capital":["🏛️","столица","кэпитл"],"camp":["⛺","лагерь","кэмп"],"song":["🎶","песня","сонг"],"warm":["🌤️","тепло","уо:м"],"cool":["🌬️","прохладно","ку:л"],"sunbathe":["😎","загорать","санбэйð"],"telephone box":["☎️","телефонная будка","тэлифоун бокс"],"party hat":["🥳","праздничный колпак","па:ти хэт"],"scissors":["✂️","ножницы","сизэз"],"glue":["🧴","клей","глу:"],"paint":["🎨","краска","пэйнт"],"eat":["🍽️","есть (кушать)","и:т"],"drink":["🥤","пить","дринк"],"costume":["🦸","костюм","костью:м"],"show":["🎭","шоу, представление","шоу"],"name":["📛","имя","нэйм"],"game":["🎮","игра","гэйм"],"plane":["✈️","самолёт","плэйн"],"bag":["🎒","сумка, портфель","бэг"],"map":["🗺️","карта","мэп"],"bike":["🚲","велосипед","байк"],"kite":["🪁","воздушный змей","кайт"],"time":["⏰","время","тайм"],"he":["👨","он","хи:"],"she":["👩","она","ши:"],"me":["🙋","меня, мне","ми:"],"we":["👨‍👩‍👧","мы","уи:"],"no":["🙅","нет","ноу"],"go":["🚶","идти","гоу"],"rose":["🌹","роза","роуз"],"fox":["🦊","лиса","фокс"],"cup":["☕","чашка","кап"],"candle":["🕯️","свеча","кэндл"],"bus":["🚌","автобус","бас"],"up":["⬆️","вверх","ап"],"tube":["🧪","трубка","тью:б"],"teddy":["🧸","мишка","тэди"],"king":["🤴","король","кинг"],"duck":["🦆","утка","дак"],"sock":["🧦","носок","сок"],"shirt":["👔","рубашка","шё:т"],"yes":["✅","да","йес"]},"cards":["sister","brother","friend","children","book","workbook","pen","pencil","mummy","daddy","grandma","grandpa"],"listen":["sister","brother","friend","children","book","workbook","pen","pencil","mummy","daddy","grandma","grandpa"],"doors":{"open":["name","cake","game","plane","snake"],"closed":["cat","bag","map","hat","flag"]},"family":[{"s":"👵","q":"This is my …","o":["grandma","grandpa","mummy"],"a":"grandma","say":"This is my grandma."},{"s":"👴","q":"This is my …","o":["grandpa","daddy","brother"],"a":"grandpa","say":"This is my grandpa."},{"s":"👩","q":"This is my …","o":["mummy","sister","grandma"],"a":"mummy","say":"This is my mummy."},{"s":"👨","q":"This is my …","o":["daddy","grandpa","brother"],"a":"daddy","say":"This is my daddy."},{"s":"👧","q":"This is my …","o":["sister","brother","mummy"],"a":"sister","say":"This is my sister."},{"s":"👦","q":"This is my …","o":["brother","sister","daddy"],"a":"brother","say":"This is my brother."}],"hisher":[{"s":"👦","q":"What's ___ name?","o":["his","her"],"a":"his","say":"What's his name?","hint":"Его — his, про мальчика или мужчину. Её — her, про девочку или женщину."},{"s":"👧","q":"What's ___ name?","o":["his","her"],"a":"her","say":"What's her name?","hint":"Его — his, про мальчика или мужчину. Её — her, про девочку или женщину."},{"s":"👴","q":"What's ___ name?","o":["his","her"],"a":"his","say":"What's his name?","hint":"Его — his, про мальчика или мужчину. Её — her, про девочку или женщину."},{"s":"👵","q":"What's ___ name?","o":["his","her"],"a":"her","say":"What's her name?","hint":"Его — his, про мальчика или мужчину. Её — her, про девочку или женщину."}],"commands":[{"s":"🧍","q":"Какая команда на картинке?","o":["Stand up!","Sit down!"],"a":"Stand up!"},{"s":"🪑","q":"Какая команда на картинке?","o":["Stand up!","Sit down!"],"a":"Sit down!"},{"s":"📖","q":"Какая команда на картинке?","o":["Open your book!","Close your book!"],"a":"Open your book!"},{"s":"📕","q":"Какая команда на картинке?","o":["Open your book!","Close your book!"],"a":"Close your book!"}]};
+const D = DATA.dict;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const shuffle = a => a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+const sample = (a,n) => shuffle(a).slice(0,n);
+const store = { get(k,d=''){ try{ const v=localStorage.getItem('hw3-'+k); return v===null?d:v; }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem('hw3-'+k,v); }catch(e){} } };
+
+/* ---------- voices: pleasant female ---------- */
+const EN_PREF = ['Sonia','Libby','Maisie','Google UK English Female','Serena','Kate','Martha','Stephanie','Hazel','Susan','Emma','Ava','Jenny','Aria','Michelle','Samantha','Karen','Moira','Tessa','Fiona','Google US English','Zira','Female'];
+const RU_PREF = ['Svetlana','Dariya','Milena','Katya','Irina','Google русский','Female'];
+const MALE = /\b(male|daniel|arthur|george|ryan|guy|david|mark|alex|fred|thomas|oliver|james|tom|aaron|rishi|gordon|lee|dmitry|pavel|yuri|maxim)\b/i;
+let voices=[], enV=null, ruV=null;
+function rankVoice(v,pref){
+  if(MALE.test(v.name) && !/female/i.test(v.name)) return 999;
+  const i=pref.findIndex(p=>v.name.toLowerCase().includes(p.toLowerCase()));
+  let r = i<0 ? 500 : i;
+  if(/natural|neural|premium|enhanced/i.test(v.name)) r-=0.5;
+  return r;
+}
+function bestVoice(lang,pref){
+  const list=voices.filter(v=>v.lang && v.lang.toLowerCase().startsWith(lang));
+  if(!list.length) return null;
+  const gb=list.filter(v=>/gb|uk/i.test(v.lang)); // для английского приоритет британских
+  const pool = lang==='en' ? list : list;
+  return pool.slice().sort((a,b)=>rankVoice(a,pref)-rankVoice(b,pref) || (lang==='en'?(/gb/i.test(b.lang)-/gb/i.test(a.lang)):0))[0];
+}
+function loadVoices(){
+  try{ voices=speechSynthesis.getVoices(); }catch(e){ voices=[]; }
+  if(!voices.length) return;
+  const savedEn=store.get('enVoice'), savedRu=store.get('ruVoice');
+  enV = voices.find(v=>v.name===savedEn) || bestVoice('en',EN_PREF);
+  ruV = voices.find(v=>v.name===savedRu) || bestVoice('ru',RU_PREF);
+  fillSelect('enVoice','en',enV); fillSelect('ruVoice','ru',ruV);
+}
+function fillSelect(id,lang,cur){
+  const sel=$(id); const list=voices.filter(v=>v.lang&&v.lang.toLowerCase().startsWith(lang))
+    .sort((a,b)=>rankVoice(a,lang==='en'?EN_PREF:RU_PREF)-rankVoice(b,lang==='en'?EN_PREF:RU_PREF));
+  sel.innerHTML = list.length ? list.map(v=>`<option ${cur&&v.name===cur.name?'selected':''}>${esc(v.name)}</option>`).join('') : '<option>нет голосов на устройстве</option>';
+}
+try{ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }catch(e){}
+$('enVoice').onchange=e=>{ enV=voices.find(v=>v.name===e.target.value); store.set('enVoice',e.target.value); };
+$('ruVoice').onchange=e=>{ ruV=voices.find(v=>v.name===e.target.value); store.set('ruVoice',e.target.value); };
+let rate=+store.get('rate','0.85'); $('rate').value=rate;
+$('rate').oninput=e=>{ rate=+e.target.value; store.set('rate',rate); };
+let kidName=store.get('name',''); $('kidName').value=kidName;
+$('kidName').oninput=e=>{ kidName=e.target.value.trim(); store.set('name',kidName); };
+$('setBtn').onclick=()=>{ try{ $('settings').showModal(); }catch(e){ $('settings').setAttribute('open',''); } };
+
+function speak(text,voice,lang,r,onend){
+  try{
+    if(!window.speechSynthesis) return;
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang=lang; if(voice) u.voice=voice;
+    u.rate=r; u.pitch=1.08; u.volume=1;
+    if(onend) u.onend=onend;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+const sayEn=(t,cb)=>{ instrPlaying=false; pendingEn=null; speak(t,enV,enV?enV.lang:'en-GB',rate,cb); };
+const sayRu=(t,cb)=>speak(t,ruV,'ru-RU',Math.min(1,rate+0.12),cb);
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('on'),1500); }
+const PRAISE=['Well done!','Great!','Super!','Excellent!','Good job!'];
+const praise=()=>{ const p=PRAISE[Math.floor(Math.random()*PRAISE.length)]; return kidName?`${p} ${kidName}!`.replace('! ',', '):p; };
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-en]'); if(b){ e.stopPropagation(); sayEn(b.dataset.en); } const r=e.target.closest('[data-ru]'); if(r){ e.stopPropagation(); sayRu(r.dataset.ru); } },true);
+function colorWord(word){
+  const lw=word.toLowerCase(); const magic=/[aeiou][^aeiou\s]e$/.test(lw)&&lw.length>3; let out='';
+  for(let i=0;i<word.length;i++){ const ch=word[i]; if(magic&&i===word.length-1) out+=`<span class="silent">${esc(ch)}</span>`; else if('aeiou'.includes(ch.toLowerCase())) out+=`<span class="v">${esc(ch)}</span>`; else out+=esc(ch); }
+  return out;
+}
+const emo=w=>(D[w]||[''])[0];
+function burst(){ const b=document.createElement('div'); b.className='burst'; const E=['⭐','🎉','🌟','✨','🎈'];
+  for(let i=0;i<34;i++){ const s=document.createElement('span'); s.textContent=E[i%E.length]; s.style.left=Math.random()*100+'vw'; s.style.animationDelay=Math.random()*0.8+'s'; b.appendChild(s); }
+  document.body.appendChild(b); setTimeout(()=>b.remove(),3400); }
+
+/* ---------- tasks ---------- */
+const TASKS=[
+  {id:'cards', ic:'🃏', title:'Карточки', instr:'Смотри на картинку и скажи слово по-английски. Потом нажми на карточку и проверь себя. Если знаешь слово, нажми зелёную кнопку «Знаю». Если нет, нажми «Ещё учу», и карточка вернётся позже.'},
+  {id:'listen', ic:'👂', title:'Послушай и найди', instr:'Послушай слово и найди нужную картинку. Если не расслышал, нажми кнопку «Ещё раз».'},
+  {id:'doors', ic:'🚪', title:'Открой дверь', instr:'Прочитай слово. Если в конце слова стоит немая буква e, дверь открыта, и буква A говорит своё имя: эй. Если в конце согласная, дверь закрыта, и A звучит коротко: э. Выбери нужную дверь.'},
+  {id:'family', ic:'👨‍👩‍👧', title:'Семья и команды', instr:'Посмотри на картинку и выбери правильный ответ. Его — это his, про мальчика. Её — это her, про девочку.'}
+];
+const res=JSON.parse(store.get('res','{}'));
+function saveRes(){ store.set('res',JSON.stringify(res)); }
+
+function go(view){ try{ speechSynthesis.cancel(); }catch(e){} location.hash=view; }
+window.addEventListener('hashchange',route);
+function route(){ const v=(location.hash||'#home').slice(1); const t=TASKS.find(x=>x.id===v); if(t) openTask(t); else if(v==='finish') renderFinish(); else renderHome(); window.scrollTo(0,0); }
+
+function renderHome(){
+  const done=TASKS.filter(t=>res[t.id]).length;
+  $('main').innerHTML=`<h1>📚 Домашнее задание${kidName?', '+esc(kidName):''}!</h1>
+   <p class="lead">Урок 3: семья, школьные предметы, his и her, команды и буква A в открытом и закрытом слоге. Выполни 4 задания: за каждое ты получишь звёздочки.</p>
+   <div class="instr"><button class="speak" data-ru="Привет! Это твоё домашнее задание по английскому. Выполни четыре задания по порядку. Нажимай на кнопку с динамиком, и я прочитаю, что нужно сделать.">🔊</button>
+   <div>Нажимай на 🔊 — я прочитаю, что нужно сделать.</div></div>
+   <div class="tasks">${TASKS.map((t,i)=>`<button class="task ${res[t.id]?'done':''}" onclick="go('${t.id}')"><div class="ic">${t.ic}</div><div class="tn">Задание ${i+1}</div><div class="tt">${t.title}</div>
+     <div class="st">${res[t.id]?'⭐'.repeat(res[t.id].stars):''}</div></button>`).join('')}</div>
+   <div style="text-align:center;margin-top:24px">${done===TASKS.length?`<button class="big-btn sun" onclick="go('finish')">🏆 Всё готово! Посмотреть итог</button>`:`<div class="lead">Выполнено ${done} из ${TASKS.length}</div>`}</div>`;
+}
+function shell(t,inner){
+  const i=TASKS.indexOf(t);
+  $('main').innerHTML=`<div class="row" style="justify-content:space-between"><button class="big-btn ghost" style="font-size:17px;padding:8px 14px" onclick="go('home')">← Все задания</button><div class="lead" style="margin:0">Задание ${i+1} из 4</div></div>
+   <h1>${t.ic} ${t.title}</h1>
+   <div class="instr"><button class="speak" data-ru="${esc(t.instr)}">🔊</button><div>${esc(t.instr)}</div></div>
+   <div class="card" id="box">${inner||''}</div>`;
+  instrPlaying=true; pendingEn=null;
+  const done=()=>{ if(!instrPlaying) return; instrPlaying=false; if(pendingEn){ const x=pendingEn; pendingEn=null; sayEn(x); } };
+  setTimeout(()=>sayRu(t.instr,done),250); clearTimeout(shell.safety); shell.safety=setTimeout(done,20000);
+}
+let instrPlaying=false, pendingEn=null;
+function autoEn(text){ if(instrPlaying) pendingEn=text; else setTimeout(()=>sayEn(text),300); }
+function finishTask(t,score,total,extra){
+  const stars = score>=total*0.9?3:score>=total*0.6?2:1;
+  res[t.id]={score,total,stars,...(extra||{})}; saveRes();
+  burst(); sayEn(praise());
+  const i=TASKS.indexOf(t), next=TASKS[i+1];
+  $('box').innerHTML=`<div class="game"><div class="emo">🏆</div><div class="w" style="font-size:44px">${esc(praise())}</div>
+    <div class="stars" style="font-size:44px">${'⭐'.repeat(stars)}</div>
+    <p style="font-size:21px">${extra&&extra.note?esc(extra.note):`С первой попытки: ${score} из ${total}`}</p>
+    <div class="row" style="justify-content:center"><button class="big-btn ghost" onclick="openTask(TASKS[${i}])">↺ Ещё раз</button>
+    ${next?`<button class="big-btn sun" onclick="go('${next.id}')">Следующее задание →</button>`:`<button class="big-btn sun" onclick="go('finish')">🏆 Итог</button>`}</div></div>`;
+}
+function openTask(t){ ({cards:taskCards,listen:taskListen,doors:taskDoors,family:taskFamily})[t.id](t); }
+
+/* 1. flashcards */
+function taskCards(t){
+  shell(t);
+  let queue=shuffle(DATA.cards.slice()); const total=queue.length; let known=0, firstTry=0; const again=new Set();
+  const draw=()=>{
+    if(!queue.length){ finishTask(t,firstTry,total,{note:`Ты выучил все ${total} карточек! С первого раза: ${firstTry}.`,again:[...again]}); return; }
+    const w=queue[0], d=D[w];
+    $('box').innerHTML=`<div class="deck"><div class="cnt">Знаю: ${known} из ${total}</div>
+      <div class="progress"><div style="width:${known/total*100}%"></div></div>
+      <button class="flip" id="fc"><div class="in">
+        <div class="face"><div class="emo">${d[0]}</div><div class="hint">Скажи слово сам, потом нажми на карточку</div></div>
+        <div class="face back"><div class="w">${colorWord(w)}</div><div class="ru">${esc(d[1])}</div><div class="tr">[${esc(d[2])}]</div><div class="hint">Повтори вслух ещё раз!</div></div>
+      </div></button>
+      <div class="know" id="kn" style="visibility:hidden">
+        <button class="big-btn ghost" id="rep">🔊 Ещё раз</button>
+        <button class="big-btn" style="background:#d9771f" id="learn">🔁 Ещё учу</button>
+        <button class="big-btn ok" id="kno">✅ Знаю</button></div></div>`;
+    const fc=$('fc');
+    fc.onclick=()=>{ fc.classList.toggle('turned'); if(fc.classList.contains('turned')){ $('kn').style.visibility='visible'; sayEn(w); } };
+    $('rep').onclick=()=>sayEn(w);
+    $('kno').onclick=()=>{ queue.shift(); known++; if(!again.has(w)) firstTry++; toast('✅ '+w); draw(); };
+    $('learn').onclick=()=>{ again.add(w); queue.shift(); queue.splice(Math.min(3,queue.length),0,w); draw(); };
+  };
+  draw();
+}
+/* generic quiz runner */
+function quiz(t,rounds,renderRound){
+  shell(t);
+  const st={i:0,score:0,missed:false,busy:false,errors:[]};
+  const next=()=>{ st.busy=false; st.missed=false;
+    if(st.i>=rounds.length){ finishTask(t,st.score,rounds.length,{errors:st.errors}); return; }
+    const r=rounds[st.i];
+    $('box').innerHTML=`<div class="game"><div class="progress"><div style="width:${st.i/rounds.length*100}%"></div></div><div id="rq"></div>
+      <div class="feedback" id="fb"></div><div class="stars">${'⭐'.repeat(st.score)}</div></div>`;
+    renderRound(r,$('rq'),{
+      ok(btn,sayText){ if(st.busy) return; st.busy=true; if(btn) btn.classList.add('good'); if(!st.missed) st.score++; st.i++; if(sayText) sayEn(sayText); toast(praise()); setTimeout(next,1200); },
+      miss(btn,label,hint){ if(st.busy) return; if(!st.missed){ st.missed=true; st.errors.push(label); } if(btn){ btn.classList.remove('bad'); void btn.offsetWidth; btn.classList.add('bad'); } $('fb').textContent='🤔 '+(hint||'Попробуй ещё раз!'); if(hint) sayRu(hint); }
+    });
+  };
+  next();
+}
+function listenRounds(words,n){
+  const pool=words.filter(w=>D[w]);
+  return sample(pool,n).map(w=>{ const others=shuffle(pool.filter(x=>x!==w&&D[x][0]!==D[w][0])); return {w,opts:shuffle([w,...others.slice(0,3)])}; });
+}
+/* 2. listen */
+function taskListen(t){
+  quiz(t,listenRounds(DATA.listen,8),(r,el,api)=>{
+    el.innerHTML=`<div class="emo">👂</div><div class="q">Какое слово ты слышишь?</div><button class="big-btn" id="rep">🔊 Ещё раз</button>
+      <div class="choices">${r.opts.map(o=>`<button class="choice pic" data-o="${esc(o)}">${emo(o)}</button>`).join('')}</div>`;
+    $('rep').onclick=()=>sayEn(r.w); autoEn(r.w);
+    el.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{ if(b.dataset.o===r.w){ b.innerHTML+=`<div style="font-size:20px">${esc(r.w)}</div>`; api.ok(b,r.w); } else api.miss(b,r.w,'Послушай ещё раз.'); });
+  });
+}
+/* 3. letter A: open / closed */
+function taskDoors(t){
+  const OPEN='🚪 [эй]', CLOSED='🔒 [э]';
+  const rounds=shuffle(DATA.doors.open.map(w=>({w,a:OPEN})).concat(DATA.doors.closed.map(w=>({w,a:CLOSED}))));
+  quiz(t,rounds,(r,el,api)=>{
+    el.innerHTML=`<div class="emo">${emo(r.w)}</div><div class="w">${colorWord(r.w)}</div>
+      <div class="q">Как читается буква <span class="v">A</span>?</div>
+      <div class="choices"><button class="choice" style="border-color:var(--ok)" data-o="${OPEN}">🚪 [эй]<div style="font-size:16px;font-weight:700">дверь открыта</div></button>
+      <button class="choice" style="border-color:#8a4fd6" data-o="${CLOSED}">🔒 [э]<div style="font-size:16px;font-weight:700">дверь закрыта</div></button></div>
+      <div style="margin-top:14px;font-size:16px;color:var(--muted);font-weight:700">Подсказка: <span class="silent">e</span> в конце молчит и держит дверь открытой</div>`;
+    el.querySelectorAll('.choice').forEach(b=>b.onclick=()=>b.dataset.o===r.a?api.ok(b,r.w):api.miss(b,r.w,r.a===OPEN?'Посмотри в конец слова. Видишь немую букву e? Значит, дверь открыта.':'В конце слова согласная, немой e нет. Значит, дверь закрыта.'));
+  });
+}
+/* 4. family, his / her, commands */
+function taskFamily(t){
+  const rounds=sample(DATA.family,4).concat(shuffle(DATA.hisher),shuffle(DATA.commands));
+  quiz(t,rounds,(r,el,api)=>{
+    el.innerHTML=`<div class="emo">${r.s}</div><div class="q">${esc(r.q)}</div>${r.qs?`<button class="speak" data-en="${esc(r.qs)}">🔊</button>`:''}
+      <div class="choices">${shuffle(r.o).map(o=>`<button class="choice" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+    el.querySelectorAll('.choice').forEach(b=>b.onclick=()=>b.dataset.o===r.a?api.ok(b,r.say||r.a):api.miss(b,r.a,r.hint||'Подумай ещё!'));
+  });
+}
+/* finish */
+function renderFinish(){
+  const total=TASKS.reduce((s,t)=>s+(res[t.id]?res[t.id].stars:0),0);
+  const mood=store.get('mood','');
+  $('main').innerHTML=`<div class="card game"><div class="emo">🏆</div><h1>${kidName?esc(kidName)+', ты':'Ты'} молодец!</h1>
+    <div class="stars" style="font-size:40px">${'⭐'.repeat(total)}</div><p class="lead">Ты собрал ${total} звёздочек из 12.</p>
+    <div class="q">Как тебе было?</div>
+    <div class="faces">${[['😊','Легко'],['🙂','Нормально'],['😟','Трудно']].map(([f,l],i)=>`<div><button class="face-btn ${mood==i?'sel':''}" data-m="${i}">${f}</button><div style="font-weight:800">${l}</div></div>`).join('')}</div>
+    <div class="feedback" id="mfb" style="color:var(--ink)"></div></div>
+   <div class="card" style="margin-top:18px"><h2 style="margin-top:0">Для взрослых: итог домашки</h2><div id="sum" style="font-size:17px"></div>
+    <div class="row" style="margin-top:12px"><button class="big-btn" id="copy">📋 Скопировать и отправить учителю</button></div></div>`;
+  burst(); sayEn(kidName?`Great job, ${kidName}! Goodbye!`:'Great job! Goodbye!');
+  const sum=()=>{ $('sum').innerHTML=esc(summary()).replace(/\n/g,'<br>'); };
+  document.querySelectorAll('.face-btn').forEach(b=>b.onclick=()=>{ store.set('mood',b.dataset.m); document.querySelectorAll('.face-btn').forEach(x=>x.classList.toggle('sel',x===b));
+    const msg=['Здорово! Значит, ты всё хорошо понял.','Отлично! Ещё немного практики, и будет совсем легко.','Это нормально, новое всегда трудно сначала. Покажи учителю, что было сложно, и вы потренируетесь вместе.'][+b.dataset.m];
+    $('mfb').textContent=msg; sayRu(msg); sum(); });
+  $('copy').onclick=()=>{ const tx=summary(); try{ navigator.clipboard.writeText(tx).then(()=>toast('Скопировано ✓'),()=>fb(tx)); }catch(e){ fb(tx); } };
+  sum();
+}
+function fb(tx){ const ta=document.createElement('textarea'); ta.value=tx; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); toast('Скопировано ✓'); }catch(e){ toast('Не удалось скопировать'); } ta.remove(); }
+function summary(){
+  const L=[`Домашнее задание к уроку 3 — ${new Date().toLocaleDateString('ru-RU')}${kidName?' · '+kidName:''}`,''];
+  TASKS.forEach((t,i)=>{ const r=res[t.id]; if(!r){ L.push(`${i+1}. ${t.title}: не выполнено`); return; }
+    let s=`${i+1}. ${t.title}: ${'⭐'.repeat(r.stars)}`;
+    if(t.id==='cards') s+=` — с первого раза ${r.score} из ${r.total}${r.again&&r.again.length?' (повторял: '+r.again.join(', ')+')':''}`;
+    else s+=` — с первой попытки ${r.score} из ${r.total}${r.errors&&r.errors.length?' (ошибки: '+r.errors.join(', ')+')':''}`;
+    L.push(s); });
+  const m=store.get('mood',''); if(m!=='') L.push('',`Самооценка ребёнка: ${['😊 легко','🙂 нормально','😟 трудно'][+m]}`);
+  return L.join('\n');
+}
+function resetAll(){ Object.keys(res).forEach(k=>delete res[k]); saveRes(); store.set('mood',''); $('settings').close(); go('home'); renderHome(); }
+route();
+</script>
+</body>
+</html>
